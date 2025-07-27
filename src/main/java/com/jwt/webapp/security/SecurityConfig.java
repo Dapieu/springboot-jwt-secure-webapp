@@ -18,12 +18,18 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Autowired
+    private JwtAuthEntryPoint jwtAuthEntryPoint;
+
+    @Autowired
     private CustomUserDetailsService userDetailsService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint(jwtAuthEntryPoint) // Custom entry point for unauthorized access
+            )
             .authorizeHttpRequests( auth -> auth
                 .requestMatchers("/api/auth/**").permitAll() // Allow registration without authentication
                 .anyRequest().authenticated() // All other requests require authentication
