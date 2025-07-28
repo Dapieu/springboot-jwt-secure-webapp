@@ -13,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -29,17 +30,17 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .exceptionHandling(exception -> exception
-                .authenticationEntryPoint(jwtAuthEntryPoint) // Custom entry point for unauthorized access
+                .authenticationEntryPoint(jwtAuthEntryPoint)
             )
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Use stateless sessions for JWT
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests( auth -> auth
-                .requestMatchers("/api/auth/**").permitAll() // Allow registration without authentication
-                .anyRequest().authenticated() // All other requests require authentication
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated()
             )
+            .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
             .httpBasic(Customizer.withDefaults());
-
 
         return http.build();
     }
